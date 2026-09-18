@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spine-reco-interaction-viewer"
+version = "0.1.0"
+authors = [
+    { name = "Alexander Booth", email = "a.c.booth92@gmail.com" },
+]
+description = "An event display for studying a reconstructed interaction identified at the CAF-level, reconstructed by SPINE."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "matplotlib",
+    "numpy",
+    "h5py",
+]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.scripts]
+spine-reco-interaction-viewer = "spine_reco_interaction_viewer:cli.main"

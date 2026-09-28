@@ -41,7 +41,9 @@ TRUE_COLOR = 'tab:blue'
 RECO_COLOR = 'tab:red'
 OVERLAP_COLOR = 'tab:purple'
 PDG_NAMES = {13: 'mu-', -13: 'mu+', 11: 'e-', -11: 'e+', 22: 'gamma', 2212: 'p', 211: 'pi+', -211: 'pi-'}
-SHAPE_NAMES = {0: 'shower', 1: 'track', 2: 'michel', 3: 'michel', 4: 'delta'}
+# SPINE's ParticleShape enum (src/spine/constants/enums.py):
+# UNKNOWN=-1, SHOWER=0, TRACK=1, MICHEL=2, DELTA=3, LOWE=4, GHOST=5, LARCV_UNKNOWN=6
+SHAPE_NAMES = {0: 'shower', 1: 'track', 2: 'michel', 3: 'delta', 4: 'lowe', 5: 'ghost', 6: 'larcv_unknown'}
 
 # Neutrino flavor names, keyed by pdg_code (truth_interactions field)
 NU_PDG_NAMES = {12: 'nu_e', -12: 'nu_e_bar', 14: 'nu_mu', -14: 'nu_mu_bar',

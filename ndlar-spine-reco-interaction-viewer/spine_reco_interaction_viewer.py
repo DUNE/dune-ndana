@@ -35,6 +35,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.lines as mlines
+import matplotlib.patches as mpatches
 from matplotlib.colors import to_rgb
 
 TRUE_COLOR = 'tab:blue'
@@ -69,6 +70,89 @@ def interaction_summary_line(true_ixn):
     mode_name = GENIE_INTERACTION_NAMES.get(int(true_ixn['interaction_mode']), str(true_ixn['interaction_mode']))
     e_nu_gev = float(true_ixn['energy_init']) / 1000.0
     return '%s %s %s   (E_nu = %.2f GeV)' % (nu_name, cur_name, mode_name, e_nu_gev)
+
+
+# ND-LAr TPC/module geometry, used only to optionally overlay module
+# boundaries on the 2D projection plots. Taken directly from SPINE's own
+# geometry description of the detector (source:
+# DeepLearnPhysics/spine, src/spine/geo/config/nd-lar/nd-lar_mp5-1_geometry.yaml,
+# tag 'mp5-1' / version 5.1, matching the MiniProdN5p1 production). Each TPC's
+# box is (position +/- dimensions/2); each module's box is the union of its
+# (usually 2) TPCs, following the same logic as SPINE's own
+# TPCChamber/TPCModule classes (src/spine/geo/detector/tpc.py).
+_TPC_DIMENSIONS = np.array([46.788, 297.6, 95.232])  # (dx, dy, dz), cm
+_TPC_MODULE_IDS = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10,
+    11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20,
+    21, 21, 22, 22, 23, 23, 24, 24, 25, 25, 26, 26, 27, 27, 28, 28, 29, 29, 30, 30,
+    31, 31, 32, 32, 33, 33, 34, 34]
+_TPC_POSITIONS = np.array([
+    [-276.2885, -66.8713, 465.7559], [-323.7115, -66.8713, 465.7559],
+    [-276.2885, -66.8713, 565.7559], [-323.7115, -66.8713, 565.7559],
+    [-276.2885, -66.8713, 665.7559], [-323.7115, -66.8713, 665.7559],
+    [-276.2885, -66.8713, 765.7559], [-323.7115, -66.8713, 765.7559],
+    [-276.2885, -66.8713, 865.7559], [-323.7115, -66.8713, 865.7559],
+    [-176.2885, -66.8713, 465.7559], [-223.7115, -66.8713, 465.7559],
+    [-176.2885, -66.8713, 565.7559], [-223.7115, -66.8713, 565.7559],
+    [-176.2885, -66.8713, 665.7559], [-223.7115, -66.8713, 665.7559],
+    [-176.2885, -66.8713, 765.7559], [-223.7115, -66.8713, 765.7559],
+    [-176.2885, -66.8713, 865.7559], [-223.7115, -66.8713, 865.7559],
+    [-76.2885, -66.8713, 465.7559], [-123.7115, -66.8713, 465.7559],
+    [-76.2885, -66.8713, 565.7559], [-123.7115, -66.8713, 565.7559],
+    [-76.2885, -66.8713, 665.7559], [-123.7115, -66.8713, 665.7559],
+    [-76.2885, -66.8713, 765.7559], [-123.7115, -66.8713, 765.7559],
+    [-76.2885, -66.8713, 865.7559], [-123.7115, -66.8713, 865.7559],
+    [23.7115, -66.8713, 465.7559], [-23.7115, -66.8713, 465.7559],
+    [23.7115, -66.8713, 565.7559], [-23.7115, -66.8713, 565.7559],
+    [23.7115, -66.8713, 665.7559], [-23.7115, -66.8713, 665.7559],
+    [23.7115, -66.8713, 765.7559], [-23.7115, -66.8713, 765.7559],
+    [23.7115, -66.8713, 865.7559], [-23.7115, -66.8713, 865.7559],
+    [123.7115, -66.8713, 465.7559], [76.2885, -66.8713, 465.7559],
+    [123.7115, -66.8713, 565.7559], [76.2885, -66.8713, 565.7559],
+    [123.7115, -66.8713, 665.7559], [76.2885, -66.8713, 665.7559],
+    [123.7115, -66.8713, 765.7559], [76.2885, -66.8713, 765.7559],
+    [123.7115, -66.8713, 865.7559], [76.2885, -66.8713, 865.7559],
+    [223.7115, -66.8713, 465.7559], [176.2885, -66.8713, 465.7559],
+    [223.7115, -66.8713, 565.7559], [176.2885, -66.8713, 565.7559],
+    [223.7115, -66.8713, 665.7559], [176.2885, -66.8713, 665.7559],
+    [223.7115, -66.8713, 765.7559], [176.2885, -66.8713, 765.7559],
+    [223.7115, -66.8713, 865.7559], [176.2885, -66.8713, 865.7559],
+    [323.7115, -66.8713, 465.7559], [276.2885, -66.8713, 465.7559],
+    [323.7115, -66.8713, 565.7559], [276.2885, -66.8713, 565.7559],
+    [323.7115, -66.8713, 665.7559], [276.2885, -66.8713, 665.7559],
+    [323.7115, -66.8713, 765.7559], [276.2885, -66.8713, 765.7559],
+    [323.7115, -66.8713, 865.7559], [276.2885, -66.8713, 865.7559],
+])
+
+
+def _compute_module_boundaries():
+    """Return a (35, 3, 2) array of [lower, upper] boundaries per axis (x, y,
+    z), one per ND-LAr module, built from the TPC positions/dimensions above."""
+    half = _TPC_DIMENSIONS / 2
+    tpc_lower = _TPC_POSITIONS - half
+    tpc_upper = _TPC_POSITIONS + half
+    module_ids = np.asarray(_TPC_MODULE_IDS)
+    boundaries = []
+    for m in np.unique(module_ids):
+        idx = np.where(module_ids == m)[0]
+        lower = tpc_lower[idx].min(axis=0)
+        upper = tpc_upper[idx].max(axis=0)
+        boundaries.append(np.stack([lower, upper], axis=1))
+    return np.stack(boundaries, axis=0)
+
+
+MODULE_BOUNDARIES = _compute_module_boundaries()  # (35, 3, 2): [module, axis, lo/hi]
+
+
+def draw_module_boundaries(ax, i1, i2):
+    """Overlay a dashed rectangle outline for every ND-LAr module boundary
+    on a 2D projection axis showing coordinate indices (i1, i2) of (x, y, z)."""
+    for mod in MODULE_BOUNDARIES:
+        lo1, hi1 = mod[i1]
+        lo2, hi2 = mod[i2]
+        ax.add_patch(mpatches.Rectangle((lo1, lo2), hi1 - lo1, hi2 - lo2,
+                                         fill=False, edgecolor='gray',
+                                         linestyle='--', linewidth=0.6, zorder=1))
+
 
 
 def padded_lim(lo, hi, span):
@@ -126,7 +210,8 @@ def best_truth_id(event_idx, reco_id, hdf5_path):
         return int(mids[k]), float(movl[k])
 
 
-def make_display(event_idx, reco_id, truth_id, outpath, hdf5_path, title_extra=''):
+def make_display(event_idx, reco_id, truth_id, outpath, hdf5_path, title_extra='',
+                  show_module_boundaries=False):
     """If truth_id is None, only the RECO interaction is plotted/listed (no
     truth information at all) -- used for reco interactions with no
     particle-level or interaction-level truth match."""
@@ -273,6 +358,8 @@ def make_display(event_idx, reco_id, truth_id, outpath, hdf5_path, title_extra='
         ax.set_xlim(*xlim); ax.set_ylim(*ylim)
         ax.set_title(title)
         ax.set_aspect('equal', adjustable='box')
+        if show_module_boundaries:
+            draw_module_boundaries(ax, i1, i2)
 
     # --- Row 1, panel 3: x-y (beam view), full detector volume, square ---
     ax_xy = fig.add_axes(rect(ml + legend_w + gap + cell + gap, row1_y0, cell, cell))
@@ -308,6 +395,14 @@ def main():
                          help='Output PNG path. Defaults to '
                               'event<event_idx>_reco<reco_id>.png '
                               'in the current directory.')
+    parser.add_argument('--show-module-boundaries', action='store_true', default=False,
+                         help='Overlay ND-LAr module boundaries (dashed gray '
+                              'rectangles) on the 2D projection plots. '
+                              'Geometry is taken from SPINE\'s own nd-lar '
+                              '"mp5-1" (v5.1) detector description '
+                              '(https://github.com/DeepLearnPhysics/spine/blob/main/'
+                              'src/spine/geo/config/nd-lar/nd-lar_mp5-1_geometry.yaml), '
+                              'matching the MiniProdN5p1 production (default: False).')
     args = parser.parse_args()
 
     if not os.path.isfile(args.hdf5_path):
@@ -327,7 +422,8 @@ def main():
         outpath = 'event%d_reco%d.png' % (args.event_idx, args.reco_id)
 
     make_display(event_idx=args.event_idx, reco_id=args.reco_id, truth_id=truth_id,
-                 outpath=outpath, hdf5_path=args.hdf5_path)
+                 outpath=outpath, hdf5_path=args.hdf5_path,
+                 show_module_boundaries=args.show_module_boundaries)
 
 
 if __name__ == '__main__':

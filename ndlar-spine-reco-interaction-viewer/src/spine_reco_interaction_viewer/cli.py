@@ -39,6 +39,14 @@ def main():
                          help='Output PNG path. Defaults to '
                               'event<event_idx>_reco<reco_id>.png '
                               'in the current directory.')
+    parser.add_argument('--show-module-boundaries', action='store_true', default=False,
+                         help='Overlay ND-LAr module boundaries (dashed gray '
+                              'rectangles) on the 2D projection plots. '
+                              'Geometry is taken from SPINE\'s own nd-lar '
+                              '"mp5-1" (v5.1) detector description '
+                              '(https://github.com/DeepLearnPhysics/spine/blob/main/'
+                              'src/spine/geo/config/nd-lar/nd-lar_mp5-1_geometry.yaml), '
+                              'matching the MiniProdN5p1 production (default: False).')
     args = parser.parse_args()
 
     if not os.path.isfile(args.hdf5_path):
@@ -58,7 +66,8 @@ def main():
         outpath = 'event%d_reco%d.png' % (args.event_idx, args.reco_id)
 
     make_display(event_idx=args.event_idx, reco_id=args.reco_id, truth_id=truth_id,
-                 outpath=outpath, hdf5_path=args.hdf5_path)
+                 outpath=outpath, hdf5_path=args.hdf5_path,
+                 show_module_boundaries=args.show_module_boundaries)
 
 
 if __name__ == '__main__':
